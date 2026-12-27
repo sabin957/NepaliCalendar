@@ -1,0 +1,38 @@
+name: Build installers
+on: [push, workflow_dispatch]
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: choco install innosetup -y --no-progress
+      - run: desktop\build_windows.bat
+        shell: cmd
+      - uses: actions/upload-artifact@v4
+        with: {name: windows-setup, path: desktop/output/*.exe}
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: sudo apt-get update && sudo apt-get install -y libpulse-mainloop-glib0 libxkbcommon-x11-0
+      - run: bash desktop/build_linux.sh
+      - uses: actions/upload-artifact@v4
+        with: {name: linux-deb, path: desktop/output/*.deb}
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install briefcase==0.3.22
+      - run: |
+          briefcase create android --no-input
+          briefcase build android --no-input
+          briefcase package android -p debug-apk --no-input
+        working-directory: android
+      - uses: actions/upload-artifact@v4
+        with: {name: android-apk, path: android/dist/*.apk}
