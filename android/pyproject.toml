@@ -1,0 +1,17 @@
+[tool.briefcase]
+project_name = "Nepali Calendar"
+bundle = "com.nepalicalendar"
+version = "1.5.0"
+license.file = "LICENSE"
+
+[tool.briefcase.app.nepalicalendar]
+formal_name = "Nepali Calendar"
+description = "Nepali calendar with tithi, holidays and birthdays"
+icon = "icons/icon"
+sources = ["src/nepalicalendar"]
+requires = ["nepali-datetime"]
+
+[tool.briefcase.app.nepalicalendar.android]
+requires = ["toga-android==0.4.8"]
+base_theme = "Theme.MaterialComponents.Light.DarkActionBar"
+build_gradle_dependencies = ["com.google.android.material:material:1.12.0"]
